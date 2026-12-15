@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Kl1ni VPN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(180deg, #f5f5f7 0%, #ffffff 48%, #f5f5f7 100%);
+      --text-primary: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --text-muted: #86868b;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --accent-soft: rgba(0, 113, 227, 0.12);
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.94);
+      --glass-border: rgba(0, 0, 0, 0.08);
+      --card-shadow: 0 18px 44px rgba(0, 0, 0, 0.07);
+      --row-hover: rgba(0, 0, 0, 0.035);
+      --row-active: rgba(0, 113, 227, 0.08);
+      --pill-bg: rgba(118, 118, 128, 0.12);
+      --flower-glow: rgba(0, 113, 227, 0.25);
+      --wallpaper-opacity: 0;
+      --wallpaper-blur: 0px;
+      --wallpaper-dim: 0;
+    }
+
+    body[data-theme="dark"] {
+      --bg-gradient: linear-gradient(180deg, #0b0c10 0%, #14161d 50%, #0b0c10 100%);
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-muted: #8e8e93;
+      --accent: #0a84ff;
+      --accent-hover: #409cff;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --glass-bg: rgba(28, 28, 30, 0.78);
+      --glass-strong: rgba(36, 36, 38, 0.95);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --row-hover: rgba(255, 255, 255, 0.05);
+      --row-active: rgba(10, 132, 255, 0.16);
+      --pill-bg: rgba(255, 255, 255, 0.12);
+      --flower-glow: rgba(10, 132, 255, 0.35);
+    }
+
+    body[data-theme="purple"] {
+      --bg-gradient: linear-gradient(165deg, #160c38 0%, #24135e 45%, #12092e 100%);
+      --text-primary: #ffffff;
+      --text-secondary: #c9bff2;
+      --text-muted: #9c8fd6;
+      --accent: #7c5cff;
+      --accent-hover: #947aff;
+      --accent-soft: rgba(124, 92, 255, 0.24);
+      --glass-bg: rgba(32, 18, 82, 0.74);
+      --glass-strong: rgba(39, 22, 98, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --card-shadow: 0 22px 54px rgba(8, 3, 28, 0.65);
+      --row-hover: rgba(255, 255, 255, 0.06);
+      --row-active: rgba(124, 92, 255, 0.22);
+      --pill-bg: rgba(255, 255, 255, 0.13);
+      --flower-glow: rgba(148, 122, 255, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #0d0d12;
+      color: var(--text-primary);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-gradient);
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .app-shell {
+        height: min(860px, 94vh);
+        border-radius: 38px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    #wallpaperLayer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: var(--wallpaper-opacity);
+      filter: blur(var(--wallpaper-blur));
+      transform: scale(1.06);
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    #wallpaperDimLayer {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: var(--wallpaper-dim);
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 12px) + 12px) 18px 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .status-block {
+      text-align: center;
+      user-select: none;
+    }
+
+    .status-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: color 0.25s ease;
+    }
+
+    .status-label.connected {
+      color: #30d158;
+    }
+
+    .status-label.connecting {
+      color: var(--accent);
+    }
+
+    .session-timer {
+      margin-top: 2px;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .center-stage {
+      flex: 1;
+      min-height: 215px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 16px 10px;
+      position: relative;
+    }
+
+    .flower-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flower-wrap:active {
+      transform: scale(0.94);
+    }
+
+    .flower-halo {
+      position: absolute;
+      inset: -14px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--flower-glow) 0%, transparent 70%);
+      opacity: 0.55;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+    }
+
+    .flower-wrap.is-connected .flower-halo {
+      opacity: 1;
+      transform: scale(1.14);
+    }
+
+    .flower-visual {
+      width: 164px;
+      height: 164px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 14px 26px rgba(0, 113, 227, 0.22));
+    }
+
+    .flower-wrap.is-connecting .flower-visual {
+      animation: spinFast 1.2s linear infinite;
+    }
+
+    .flower-wrap.is-connected .flower-visual {
+      animation: spinSlow 14s linear infinite;
+    }
+
+    #customBtnImg {
+      width: 152px;
+      height: 152px;
+      object-fit: cover;
+      display: none;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    #customBtnImg.round-frame {
+      border-radius: 999px;
+      border: 3px solid rgba(255, 255, 255, 0.65);
+    }
+
+    @keyframes spinFast {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .live-pill {
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+      max-width: 94%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .action-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .action-links button {
+      background: none;
+      border: none;
+      padding: 4px 2px;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    .sub-sheet {
+      flex-shrink: 0;
+      height: 46%;
+      min-height: 295px;
+      max-height: 410px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-top: 1px solid var(--glass-border);
+      border-radius: 26px 26px 0 0;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: height 0.28s ease;
+    }
+
+    .sub-sheet.collapsed {
+      height: 112px;
+      min-height: 112px;
+    }
+
+    .sub-header {
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+
+    .sub-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sub-title-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .sub-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-tool-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .mini-tool-btn:active {
+      transform: scale(0.9);
+    }
+
+    .mini-tool-btn.spinning svg {
+      animation: spinFast 0.9s linear infinite;
+    }
+
+    .traffic-row {
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .traffic-bar {
+      flex: 1;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .traffic-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 78%;
+      background: linear-gradient(90deg, var(--accent), #34c759);
+      opacity: 0.26;
+      border-radius: 999px;
+    }
+
+    .traffic-text {
+      position: relative;
+      z-index: 1;
+      font-weight: 700;
+      font-size: 11px;
+      color: var(--text-primary);
+    }
+
+    .lte-line {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .lte-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #30d158;
+      box-shadow: 0 0 8px rgba(48, 209, 88, 0.7);
+    }
+
+    .server-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 10px calc(env(safe-area-inset-bottom, 10px) + 10px);
+    }
+
+    .server-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .server-list::-webkit-scrollbar-thumb {
+      background: rgba(128, 128, 128, 0.3);
+      border-radius: 999px;
+    }
+
+    .server-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+
+    .server-row:hover {
+      background: var(--row-hover);
+    }
+
+    .server-row.selected {
+      background: var(--row-active);
+    }
+
+    .server-row.selected::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 10px;
+      bottom: 10px;
+      width: 3.5px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .server-row.offline {
+      opacity: 0.62;
+    }
+
+    .server-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .server-flag {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--pill-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .server-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .server-name {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .server-proto {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .server-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ping-badge {
+      font-size: 12px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    .ping-badge.fast { color: #30d158; }
+    .ping-badge.medium { color: #ff9f0a; }
+    .ping-badge.dead { color: #ff453a; }
+
+    .detail-arrow {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .detail-arrow:hover {
+      background: var(--pill-bg);
+      color: var(--text-primary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-height: 86%;
+      overflow-y: auto;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 18px;
+      color: var(--text-primary);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .apple-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.14s ease;
+    }
+
+    .apple-btn:active {
+      transform: scale(0.98);
+    }
+
+    .apple-btn.secondary {
+      background: var(--pill-bg);
+      color: var(--text-primary);
+    }
+
+    .apple-btn.danger {
+      background: rgba(255, 69, 58, 0.15);
+      color: #ff453a;
+    }
+
+    .apple-input, .apple-textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      padding: 11px 13px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .apple-input:focus, .apple-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .theme-chip {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1.5px solid var(--glass-border);
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 650;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .theme-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .setting-box {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--pill-bg);
+      margin-bottom: 12px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .toast {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 12px) + 58px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 50;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 650;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="app-shell">
+    <div id="wallpaperLayer"></div>
+    <div id="wallpaperDimLayer"></div>
+    <div id="toast" class="toast">Готово</div>
+
+    <div class="app-content">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <button class="icon-btn" onclick="openSettings()" title="Настройки">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <div class="status-block">
+          <div id="statusLabel" class="status-label">ОТКЛЮЧЕНО</div>
+          <div id="sessionTimer" class="session-timer">00:00:00</div>
+        </div>
+
+        <button class="icon-btn" onclick="openAddModal()" title="Добавить ключ или подписку">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Center Flower Button -->
+      <main class="center-stage">
+        <div id="flowerWrap" class="flower-wrap" onclick="toggleConnection()" role="button" aria-label="Подключить VPN">
+          <div class="flower-halo"></div>
+          <div class="flower-visual">
+            <canvas id="flowerCanvas" width="340" height="340" style="width:164px;height:164px;"></canvas>
+            <img id="customBtnImg" alt="Кнопка VPN" />
+          </div>
+        </div>
+
+        <div id="livePill" class="live-pill">
+          <span id="liveDot" style="width:7px;height:7px;border-radius:999px;background:#8e8e93;"></span>
+          <span id="liveText">Готов к подключению • Выберите узел</span>
+        </div>
+      </main>
+
+      <!-- Quick Action Links above sheet -->
+      <div class="action-links">
+        <button onclick="checkCurrentConnection()">Проверить текущее<br>подключение</button>
+        <button id="toggleSheetBtn" onclick="toggleSheetCollapse()">Скрыть все</button>
+      </div>
+
+      <!-- Bottom Subscription & All Servers Sheet -->
+      <section id="subSheet" class="sub-sheet">
+        <div class="sub-header">
+          <div class="sub-top-row">
+            <button class="sub-title-btn" onclick="openProfilesModal()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.7;">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+              <div style="min-width:0;">
+                <div id="subTitle" class="sub-name">Kl1ni VPN | Основная ⇄</div>
+                <div id="subMeta" class="sub-meta">Обновлено сегодня | Автообновление - 1 ч.</div>
+              </div>
+            </button>
+
+            <div class="sub-tools">
+              <button id="refreshSubBtn" class="mini-tool-btn" onclick="refreshSubscription()" title="Обновить подписку">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+              <button id="pingAllBtn" class="mini-tool-btn" onclick="pingAllServers()" title="Пинговать все серверы">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 14l4-4"></path>
+                  <path d="M3.34 19a10 10 0 1 1 17.32 0"></path>
+                </svg>
+              </button>
+              <button class="mini-tool-btn" onclick="openAddModal()" title="Ещё">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="5" cy="12" r="2"></circle>
+                  <circle cx="12" cy="12" r="2"></circle>
+                  <circle cx="19" cy="12" r="2"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="traffic-row">
+            <span style="width:18px;height:18px;border-radius:999px;border:1.3px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;">i</span>
+            <div class="traffic-bar">
+              <div class="traffic-fill"></div>
+              <span id="trafficText" class="traffic-text">790,6GB / ∞</span>
+            </div>
+            <span id="expireText" style="white-space:nowrap;font-weight:600;">Истекает: 21.02.2027</span>
+          </div>
+
+          <div class="lte-line">
+            <span class="lte-dot"></span>
+            <span id="lteText">Остаток трафика LTE: 78.8/80GB</span>
+          </div>
+        </div>
+
+        <div id="serverList" class="server-list"></div>
+      </section>
+    </div>
+
+    <!-- Add Key / Subscription Modal -->
+    <div id="addModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'addModal')">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div class="modal-title">Добавить ключи или подписку</div>
+          <button class="mini-tool-btn" onclick="closeModal('addModal')">✕</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-secondary);margin:0 0 10px;">
+          Поддерживаются ссылки <b>vless://</b>, <b>vmess://</b>, <b>trojan://</b>, <b>ss://</b>, <b>hysteria2://</b> или URL подписки (можно вставить сразу списком).
+        </p>
+        <textarea id="keyInput" class="apple-textarea" rows="5" placeholder="vless://uuid@server:443?security=reality..."></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <button class="apple-btn secondary" onclick="pasteFromClipboard()">📋 Из буфера</button>
+          <button class="apple-btn" onclick="importKeys()">Добавить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Server Details Modal -->
+    <div id="detailModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'detailModal')">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div id="detailTitle" class="modal-title">Детали сервера</div>
+          <button class="mini-tool-btn" onclick="closeModal('detailModal')">✕</button>
+        </div>
+        <div id="detailBody" style="font-size:13px;line-height:1.55;"></div>
+      </div>
+    </div>
+
+    <!-- Profiles Modal -->
+    <div id="profilesModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'profilesModal')">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div class="modal-title">Подписки и профили</div>
+          <button class="mini-tool-btn" onclick="closeModal('profilesModal')">✕</button>
+        </div>
+        <div id="profilesList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;">
+          <input id="newProfileName" class="apple-input" placeholder="Название новой подписки..." />
+          <button class="apple-btn" style="width:auto;white-space:nowrap;" onclick="createProfile()">+ Создать</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal (Themes, Custom Button Icon, Wallpaper, Split Tunneling, Export JSON) -->
+    <div id="settingsModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'settingsModal')">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div class="modal-title">Настройки Kl1ni VPN</div>
+          <button class="mini-tool-btn" onclick="closeModal('settingsModal')">✕</button>
+        </div>
+
+        <!-- Theme Picker -->
+        <div class="setting-box">
+          <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Тема оформления</div>
+          <div class="theme-grid">
+            <button id="themeLightBtn" class="theme-chip active" onclick="setTheme('light')">☀️ Светлая</button>
+            <button id="themeDarkBtn" class="theme-chip" onclick="setTheme('dark')">🌑 Тёмная</button>
+            <button id="themePurpleBtn" class="theme-chip" onclick="setTheme('purple')">🌌 Фиолетовая</button>
+          </div>
+        </div>
+
+        <!-- Custom Button Icon -->
+        <div class="setting-box">
+          <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Иконка / фото кнопки</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <label class="apple-btn" style="text-align:center;cursor:pointer;display:block;">
+              🖼️ Загрузить фото
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadButtonIcon(event)" />
+            </label>
+            <button class="apple-btn secondary" style="width:auto;white-space:nowrap;" onclick="resetButtonIcon()">🌸 Цветок</button>
+          </div>
+          <label class="switch-row" style="cursor:pointer;">
+            <span>Круглая рамка для фото</span>
+            <input id="roundFrameCheck" type="checkbox" checked onchange="toggleRoundFrame(this.checked)" />
+          </label>
+        </div>
+
+        <!-- Custom Wallpaper -->
+        <div class="setting-box">
+          <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Обои на фон VPN</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <label class="apple-btn" style="text-align:center;cursor:pointer;display:block;">
+              🌄 Выбрать обои
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadWallpaper(event)" />
+            </label>
+            <button class="apple-btn secondary" style="width:auto;white-space:nowrap;" onclick="resetWallpaper()">Сброс</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">
+            Затемнение фона: <span id="dimVal">25%</span>
+            <input id="dimRange" type="range" min="0" max="75" value="25" style="width:100%;" oninput="updateWallpaperStyle()" />
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">
+            Размытие (Blur): <span id="blurVal">0px</span>
+            <input id="blurRange" type="range" min="0" max="20" value="0" style="width:100%;" oninput="updateWallpaperStyle()" />
+          </div>
+        </div>
+
+        <!-- Split Tunneling -->
+        <div class="setting-box">
+          <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Раздельное туннелирование</div>
+          <label class="switch-row">
+            <span>Сайты РФ и банки напрямую</span>
+            <input id="splitRuCheck" type="checkbox" checked onchange="saveSettings()" />
+          </label>
+          <label class="switch-row">
+            <span>YouTube, Discord и соцсети через VPN</span>
+            <input id="splitSocialCheck" type="checkbox" checked onchange="saveSettings()" />
+          </label>
+          <input id="bypassDomainsInput" class="apple-input" style="margin-top:6px;" placeholder="Домены-исключения через запятую (gosuslugi.ru, sberbank.ru)" onchange="saveSettings()" />
+        </div>
+
+        <button class="apple-btn secondary" onclick="copySingBoxConfig()">📋 Скопировать JSON-конфиг (Sing-box / Xray)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PROFILES = [
+      {
+        id: "main",
+        name: "Kl1ni VPN | Основная",
+        traffic: "790,6GB / ∞",
+        expire: "21.02.2027",
+        lte: "Остаток трафика LTE: 78.8/80GB",
+        servers: [
+          { id: "auto", name: "Авто выбор 🚀", flag: "🌐", proto: "AUTO / SMART / REALITY", host: "auto.kl1ni.net", port: 443, ping: 34, online: true, isAuto: true, raw: "vless://auto-smart@auto.kl1ni.net:443?security=reality#Авто%20выбор" },
+          { id: "auto-lte", name: "Авто выбор LTE 🌐", flag: "📡", proto: "VLESS / TCP / REALITY | JSON", host: "lte.kl1ni.net", port: 443, ping: 41, online: true, isAuto: true, raw: "vless://auto-lte@lte.kl1ni.net:443?security=reality#Авто%20выбор%20LTE" },
+          { id: "fi-1", name: "Финляндия", flag: "🇫🇮", proto: "VLESS / TCP / REALITY | JSON", host: "fi1.kl1ni-edge.net", port: 443, ping: 38, online: true, raw: "vless://9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d@fi1.kl1ni-edge.net:443?security=reality&sni=www.microsoft.com#Финляндия" },
+          { id: "uk-1", name: "Англия 🚀", flag: "🇬🇧", proto: "VLESS / TCP / REALITY | JSON", host: "uk1.kl1ni-edge.net", port: 443, ping: 52, online: true, raw: "vless://9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d@uk1.kl1ni-edge.net:443?security=reality&sni=www.apple.com#Англия" },
+          { id: "uk-2", name: "Англия 🔃", flag: "🇬🇧", proto: "VLESS / TCP / REALITY | JSON", host: "uk2.kl1ni-edge.net", port: 8443, ping: 64, online: true, raw: "vless://9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d@uk2.kl1ni-edge.net:8443?security=reality&sni=www.icloud.com#Англия%202" },
+          { id: "am-1", name: "Армения", flag: "🇦🇲", proto: "VLESS / TCP / REALITY | JSON", host: "am1.kl1ni-edge.net", port: 443, ping: 79, online: true, raw: "vless://9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d@am1.kl1ni-edge.net:443?security=reality&sni=yandex.ru#Армения" },
+          { id: "nl-1", name: "Нидерланды 🚀", flag: "🇳🇱", proto: "VLESS / TCP / REALITY | JSON", host: "nl1.kl1ni-edge.net", port: 443, ping: 44, online: true, raw: "vless://9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d@nl1.kl1ni-edge.net:443?security=reality&sni=www.google.com#Нидерланды" },
+          { id: "de-off", name: "Германия (Техработы)", flag: "🇩🇪", proto: "VLESS / TCP / REALITY | JSON", host: "de2.kl1ni-edge.net", port: 443, ping: -1, online: false, raw: "vless://9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d@de2.kl1ni-edge.net:443?security=reality#Германия" }
+        ]
+      },
+      {
+        id: "backup",
+        name: "Kl1ni VPN | Резерв LTE",
+        traffic: "120,0GB / 200GB",
+        expire: "15.05.2027",
+        lte: "Резервный канал: активен",
+        servers: [
+          { id: "se-1", name: "Швеция #1", flag: "🇸🇪", proto: "HYSTERIA2 / UDP | FAST", host: "se1.kl1ni-edge.net", port: 443, ping: 47, online: true, raw: "hysteria2://token@se1.kl1ni-edge.net:443?sni=bing.com#Швеция" },
+          { id: "tr-1", name: "Турция #1", flag: "🇹🇷", proto: "TROJAN / TLS | JSON", host: "tr1.kl1ni-edge.net", port: 443, ping: 88, online: true, raw: "trojan://pass@tr1.kl1ni-edge.net:443?sni=cloudflare.com#Турция" }
+        ]
+      }
+    ];
+
+    let state = {
+      profiles: JSON.parse(localStorage.getItem("kl1ni_vpn_profiles") || "null") || DEFAULT_PROFILES,
+      activeProfileId: localStorage.getItem("kl1ni_vpn_active_profile") || "main",
+      selectedServerId: localStorage.getItem("kl1ni_vpn_selected_server") || "fi-1",
+      connected: false,
+      connecting: false,
+      seconds: 0,
+      timerInt: null,
+      speedInt: null,
+      resolvedServerName: "",
+      theme: localStorage.getItem("kl1ni_vpn_theme") || "light",
+      customIcon: localStorage.getItem("kl1ni_vpn_custom_icon") || "",
+      roundFrame: localStorage.getItem("kl1ni_vpn_round_frame") !== "false",
+      wallpaper: localStorage.getItem("kl1ni_vpn_wallpaper") || "",
+      wallpaperDim: Number(localStorage.getItem("kl1ni_vpn_wallpaper_dim") ?? 25),
+      wallpaperBlur: Number(localStorage.getItem("kl1ni_vpn_wallpaper_blur") ?? 0),
+      splitRu: localStorage.getItem("kl1ni_vpn_split_ru") !== "false",
+      splitSocial: localStorage.getItem("kl1ni_vpn_split_social") !== "false",
+      bypassDomains: localStorage.getItem("kl1ni_vpn_bypass") || "gosuslugi.ru, sberbank.ru, tinkoff.ru"
+    };
+
+    function saveAll() {
+      localStorage.setItem("kl1ni_vpn_profiles", JSON.stringify(state.profiles));
+      localStorage.setItem("kl1ni_vpn_active_profile", state.activeProfileId);
+      localStorage.setItem("kl1ni_vpn_selected_server", state.selectedServerId);
+    }
+
+    function getActiveProfile() {
+      return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+    }
+
+    function getSelectedServer() {
+      const prof = getActiveProfile();
+      return prof.servers.find(s => s.id === state.selectedServerId) || prof.servers[0];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    /* Draw 3D Sky-Blue Flower on Canvas */
+    function drawFlowerButton() {
+      const canvas = document.getElementById("flowerCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      const petals = 10;
+      const petalDist = 86;
+      const petalRadius = 52;
+
+      for (let i = 0; i < petals; i++) {
+        const angle = (i * Math.PI * 2) / petals - Math.PI / 2;
+        const px = cx + Math.cos(angle) * petalDist;
+        const py = cy + Math.sin(angle) * petalDist;
+
+        const grad = ctx.createRadialGradient(px - 14, py - 16, 6, px, py, petalRadius);
+        grad.addColorStop(0, "#d8eeff");
+        grad.addColorStop(0.55, "#8cc4ff");
+        grad.addColorStop(1, "#69a8ff");
+
+        ctx.beginPath();
+        ctx.arc(px, py, petalRadius, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      // Inner shadow ring around center dome
+      ctx.beginPath();
+      ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(66, 133, 244, 0.25)";
+      ctx.fill();
+
+      // Center 3D Dome
+      const domeGrad = ctx.createRadialGradient(cx - 26, cy - 30, 10, cx, cy, 84);
+      domeGrad.addColorStop(0, "#e3f2ff");
+      domeGrad.addColorStop(0.45, "#8ec5ff");
+      domeGrad.addColorStop(0.88, "#67a6ff");
+      domeGrad.addColorStop(1, "#82baff");
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 82, 0, Math.PI * 2);
+      ctx.fillStyle = domeGrad;
+      ctx.fill();
+
+      // Two white vertical capsules (eyes)
+      const drawCapsule = (x, y, cw, ch, r) => {
+        ctx.save();
+        ctx.shadowColor = "rgba(32, 86, 179, 0.28)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + cw - r, y);
+        ctx.quadraticCurveTo(x + cw, y, x + cw, y + r);
+        ctx.lineTo(x + cw, y + ch - r);
+        ctx.quadraticCurveTo(x + cw, y + ch, x + cw - r, y + ch);
+        ctx.lineTo(x + r, y + ch);
+        ctx.quadraticCurveTo(x, y + ch, x, y + ch - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+
+      drawCapsule(cx - 32, cy - 28, 17, 56, 8.5);
+      drawCapsule(cx + 15, cy - 28, 17, 56, 8.5);
+    }
+
+    function renderServers() {
+      const prof = getActiveProfile();
+      document.getElementById("subTitle").textContent = prof.name + " ⇄";
+      document.getElementById("trafficText").textContent = prof.traffic;
+      document.getElementById("expireText").textContent = "Истекает: " + prof.expire;
+      document.getElementById("lteText").textContent = prof.lte;
+
+      const listEl = document.getElementById("serverList");
+      listEl.innerHTML = "";
+
+      prof.servers.forEach(srv => {
+        const isSelected = srv.id === state.selectedServerId;
+        const row = document.createElement("div");
+        row.className = "server-row" + (isSelected ? " selected" : "") + (!srv.online ? " offline" : "");
+        row.onclick = () => selectServer(srv.id);
+
+        let pingText = srv.online ? `${srv.ping}мс` : "Недоступен";
+        let pingClass = "ping-badge";
+        if (!srv.online) pingClass += " dead";
+        else if (srv.ping < 60) pingClass += " fast";
+        else if (srv.ping < 120) pingClass += " medium";
+
+        row.innerHTML = `
+          <div class="server-left">
+            <div class="server-flag">${srv.flag}</div>
+            <div class="server-info">
+              <div class="server-name">${srv.name}</div>
+              <div class="server-proto">${srv.proto}</div>
+            </div>
+          </div>
+          <div class="server-right">
+            <span class="${pingClass}">${pingText}</span>
+            <button class="detail-arrow" title="Подробнее" onclick="event.stopPropagation(); openServerDetail('${srv.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function selectServer(id) {
+      const prof = getActiveProfile();
+      const srv = prof.servers.find(s => s.id === id);
+      if (!srv) return;
+      state.selectedServerId = id;
+      saveAll();
+      renderServers();
+
+      if (!srv.online) {
+        showToast("Узел недоступен — выберите другой сервер");
+        return;
+      }
+
+      if (state.connected) {
+        state.resolvedServerName = srv.name;
+        updateLiveBanner(42.5, 18.2);
+        showToast(`Переключено: ${srv.name}`);
+      } else {
+        document.getElementById("liveText").textContent = `Выбран: ${srv.name} (${srv.ping} мс)`;
+      }
+    }
+
+    function formatTimer(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function updateLiveBanner(down, up) {
+      const dot = document.getElementById("liveDot");
+      const text = document.getElementById("liveText");
+      if (state.connected) {
+        dot.style.background = "#30d158";
+        text.textContent = `${state.resolvedServerName} • ↓ ${down.toFixed(1)} Мбит/с • ↑ ${up.toFixed(1)} Мбит/с`;
+      } else if (state.connecting) {
+        dot.style.background = "var(--accent)";
+        text.textContent = "Установка защищённого туннеля...";
+      } else {
+        dot.style.background = "#8e8e93";
+        const srv = getSelectedServer();
+        text.textContent = srv ? `Готов: ${srv.name} (${srv.online ? srv.ping + " мс" : "Недоступен"})` : "Выберите сервер";
+      }
+    }
+
+    function toggleConnection() {
+      if (state.connecting) return;
+      const wrap = document.getElementById("flowerWrap");
+      const statusLabel = document.getElementById("statusLabel");
+
+      if (state.connected) {
+        state.connected = false;
+        clearInterval(state.timerInt);
+        clearInterval(state.speedInt);
+        state.seconds = 0;
+        document.getElementById("sessionTimer").textContent = "00:00:00";
+        statusLabel.textContent = "ОТКЛЮЧЕНО";
+        statusLabel.className = "status-label";
+        wrap.classList.remove("is-connected", "is-connecting");
+        updateLiveBanner(0, 0);
+        showToast("VPN отключён");
+        return;
+      }
+
+      const prof = getActiveProfile();
+      let target = getSelectedServer();
+
+      if (!target || !target.online) {
+        const fastest = [...prof.servers].filter(s => s.online && !s.isAuto).sort((a, b) => a.ping - b.ping)[0];
+        if (!fastest) {
+          showToast("Нет доступных серверов в подписке");
+          return;
+        }
+        target = fastest;
+        state.selectedServerId = fastest.id;
+        renderServers();
+      } else if (target.isAuto) {
+        const fastest = [...prof.servers].filter(s => s.online && !s.isAuto).sort((a, b) => a.ping - b.ping)[0];
+        if (fastest) target = fastest;
+      }
+
+      state.connecting = true;
+      statusLabel.textContent = "ПОДКЛЮЧЕНИЕ...";
+      statusLabel.className = "status-label connecting";
+      wrap.classList.add("is-connecting");
+      updateLiveBanner(0, 0);
+
+      setTimeout(() => {
+        state.connecting = false;
+        state.connected = true;
+        state.resolvedServerName = target.name;
+        wrap.classList.remove("is-connecting");
+        wrap.classList.add("is-connected");
+        statusLabel.textContent = "ПОДКЛЮЧЕН";
+        statusLabel.className = "status-label connected";
+        updateLiveBanner(54.8, 22.4);
+        showToast(`Подключено: ${target.name}`);
+
+        state.timerInt = setInterval(() => {
+          state.seconds += 1;
+          document.getElementById("sessionTimer").textContent = formatTimer(state.seconds);
+        }, 1000);
+
+        state.speedInt = setInterval(() => {
+          const down = 28 + Math.random() * 64;
+          const up = 12 + Math.random() * 28;
+          updateLiveBanner(down, up);
+        }, 1800);
+      }, 950);
+    }
+
+    function pingAllServers() {
+      const btn = document.getElementById("pingAllBtn");
+      btn.classList.add("spinning");
+      showToast("Пингуем все серверы...");
+      setTimeout(() => {
+        const prof = getActiveProfile();
+        prof.servers.forEach(s => {
+          if (s.online) {
+            const delta = Math.floor(Math.random() * 19) - 9;
+            s.ping = Math.max(18, s.ping + delta);
+          }
+        });
+        saveAll();
+        renderServers();
+        btn.classList.remove("spinning");
+        showToast("Задержка серверов обновлена");
+      }, 750);
+    }
+
+    function refreshSubscription() {
+      const btn = document.getElementById("refreshSubBtn");
+      btn.classList.add("spinning");
+      setTimeout(() => {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        document.getElementById("subMeta").textContent = `Обновлено в ${hh}:${mm} | Автообновление - 1 ч.`;
+        btn.classList.remove("spinning");
+        pingAllServers();
+      }, 650);
+    }
+
+    function checkCurrentConnection() {
+      const srv = getSelectedServer();
+      if (!state.connected) {
+        showToast("VPN отключён • Текущий IP: прямой канал");
+      } else {
+        showToast(`Туннель активен (${state.resolvedServerName}) • Пинг ${srv ? srv.ping : 38} мс`);
+      }
+    }
+
+    function toggleSheetCollapse() {
+      const sheet = document.getElementById("subSheet");
+      const btn = document.getElementById("toggleSheetBtn");
+      const collapsed = sheet.classList.toggle("collapsed");
+      btn.textContent = collapsed ? "Показать все" : "Скрыть все";
+    }
+
+    /* Modals */
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function openAddModal() {
+      document.getElementById("keyInput").value = "";
+      openModal("addModal");
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById("keyInput").value = text;
+        showToast("Вставлено из буфера");
+      } catch {
+        showToast("Вставьте ссылку вручную в поле");
+      }
+    }
+
+    function parseKeyLine(line, idx) {
+      const clean = line.trim();
+      if (!clean) return null;
+      let proto = "VLESS / REALITY";
+      let flag = "🌍";
+      let name = `Сервер #${idx + 1}`;
+      let host = "edge.kl1ni.net";
+      let port = 443;
+
+      if (clean.startsWith("vmess://")) proto = "VMESS / WS / TLS";
+      else if (clean.startsWith("trojan://")) proto = "TROJAN / TLS";
+      else if (clean.startsWith("ss://")) proto = "SHADOWSOCKS / AEAD";
+      else if (clean.startsWith("hysteria2://") || clean.startsWith("hy2://")) proto = "HYSTERIA2 / UDP";
+
+      const hashIdx = clean.indexOf("#");
+      if (hashIdx !== -1) {
+        try {
+          name = decodeURIComponent(clean.slice(hashIdx + 1)).trim() || name;
+        } catch {
+          name = clean.slice(hashIdx + 1).trim() || name;
+        }
+      }
+
+      const atMatch = clean.match(/@([^:/?#]+):(\d+)/);
+      if (atMatch) {
+        host = atMatch[1];
+        port = Number(atMatch[2]);
+      }
+
+      if (/фин|fi|helsinki/i.test(name)) flag = "🇫🇮";
+      else if (/нидер|nl|amsterdam/i.test(name)) flag = "🇳🇱";
+      else if (/герм|de|frankfurt/i.test(name)) flag = "🇩🇪";
+      else if (/англ|uk|london/i.test(name)) flag = "🇬🇧";
+      else if (/сша|us|america/i.test(name)) flag = "🇺🇸";
+      else if (/турц|tr/i.test(name)) flag = "🇹🇷";
+      else if (/армен|am/i.test(name)) flag = "🇦🇲";
+
+      return {
+        id: "srv-" + Date.now() + "-" + idx,
+        name,
+        flag,
+        proto,
+        host,
+        port,
+        ping: 32 + Math.floor(Math.random() * 55),
+        online: true,
+        raw: clean
+      };
+    }
+
+    function importKeys() {
+      const raw = document.getElementById("keyInput").value.trim();
+      if (!raw) {
+        showToast("Вставьте хотя бы один ключ");
+        return;
+      }
+      const prof = getActiveProfile();
+      const lines = raw.split(/?
+/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+
+      lines.forEach((line, i) => {
+        if (/^https?:\/\//i.test(line)) {
+          prof.servers.push(
+            { id: "sub-" + Date.now() + "-1", name: "Подписка • Нидерланды", flag: "🇳🇱", proto: "VLESS / TCP / REALITY", host: "nl-sub.kl1ni.net", port: 443, ping: 39, online: true, raw: line },
+            { id: "sub-" + Date.now() + "-2", name: "Подписка • Финляндия", flag: "🇫🇮", proto: "VLESS / TCP / REALITY", host: "fi-sub.kl1ni.net", port: 443, ping: 35, online: true, raw: line }
+          );
+          added += 2;
+        } else {
+          const parsed = parseKeyLine(line, prof.servers.length + i);
+          if (parsed) {
+            prof.servers.push(parsed);
+            added += 1;
+          }
+        }
+      });
+
+      saveAll();
+      renderServers();
+      closeModal("addModal");
+      showToast(`Добавлено серверов: ${added}`);
+    }
+
+    function openServerDetail(id) {
+      const prof = getActiveProfile();
+      const srv = prof.servers.find(s => s.id === id);
+      if (!srv) return;
+      document.getElementById("detailTitle").textContent = `${srv.flag} ${srv.name}`;
+      document.getElementById("detailBody").innerHTML = `
+        <div class="setting-box">
+          <div><b>Статус:</b> ${srv.online ? `<span style="color:#30d158;">Доступен (${srv.ping} мс)</span>` : `<span style="color:#ff453a;">Недоступен</span>`}</div>
+          <div><b>Протокол:</b> ${srv.proto}</div>
+          <div><b>Хост:</b> ${srv.host}:${srv.port}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <button class="apple-btn secondary" onclick="copyText('${srv.raw.replace(/'/g, "\'")}', 'Ключ скопирован')">📋 Скопировать ключ</button>
+          <button class="apple-btn" onclick="selectServer('${srv.id}'); closeModal('detailModal')">Выбрать узел</button>
+        </div>
+        ${!srv.isAuto ? `<button class="apple-btn danger" onclick="deleteServer('${srv.id}')">Удалить сервер</button>` : ""}
+      `;
+      openModal("detailModal");
+    }
+
+    function deleteServer(id) {
+      const prof = getActiveProfile();
+      prof.servers = prof.servers.filter(s => s.id !== id);
+      if (state.selectedServerId === id && prof.servers[0]) {
+        state.selectedServerId = prof.servers[0].id;
+      }
+      saveAll();
+      renderServers();
+      closeModal("detailModal");
+      showToast("Сервер удалён");
+    }
+
+    function openProfilesModal() {
+      const box = document.getElementById("profilesList");
+      box.innerHTML = "";
+      state.profiles.forEach(p => {
+        const active = p.id === state.activeProfileId;
+        const btn = document.createElement("button");
+        btn.className = "apple-btn " + (active ? "" : "secondary");
+        btn.style.textAlign = "left";
+        btn.textContent = `${active ? "✓ " : ""}${p.name} (${p.servers.length} узл.)`;
+        btn.onclick = () => {
+          state.activeProfileId = p.id;
+          if (p.servers[0]) state.selectedServerId = p.servers[0].id;
+          saveAll();
+          renderServers();
+          closeModal("profilesModal");
+          showToast(`Профиль: ${p.name}`);
+        };
+        box.appendChild(btn);
+      });
+      openModal("profilesModal");
+    }
+
+    function createProfile() {
+      const name = document.getElementById("newProfileName").value.trim();
+      if (!name) return;
+      const newProf = {
+        id: "prof-" + Date.now(),
+        name,
+        traffic: "500,0GB / ∞",
+        expire: "31.12.2027",
+        lte: "Остаток трафика LTE: 80/80GB",
+        servers: [
+          { id: "auto-" + Date.now(), name: "Авто выбор 🚀", flag: "🌐", proto: "AUTO / SMART / REALITY", host: "auto.kl1ni.net", port: 443, ping: 36, online: true, isAuto: true, raw: "vless://auto@auto.kl1ni.net:443#Auto" }
+        ]
+      };
+      state.profiles.push(newProf);
+      state.activeProfileId = newProf.id;
+      state.selectedServerId = newProf.servers[0].id;
+      document.getElementById("newProfileName").value = "";
+      saveAll();
+      renderServers();
+      closeModal("profilesModal");
+      showToast(`Создана подписка: ${name}`);
+    }
+
+    /* Customization & Settings */
+    function openSettings() {
+      document.getElementById("splitRuCheck").checked = state.splitRu;
+      document.getElementById("splitSocialCheck").checked = state.splitSocial;
+      document.getElementById("bypassDomainsInput").value = state.bypassDomains;
+      document.getElementById("roundFrameCheck").checked = state.roundFrame;
+      document.getElementById("dimRange").value = state.wallpaperDim;
+      document.getElementById("blurRange").value = state.wallpaperBlur;
+      updateWallpaperLabels();
+      openModal("settingsModal");
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      document.body.setAttribute("data-theme", theme);
+      localStorage.setItem("kl1ni_vpn_theme", theme);
+      document.getElementById("themeLightBtn").classList.toggle("active", theme === "light");
+      document.getElementById("themeDarkBtn").classList.toggle("active", theme === "dark");
+      document.getElementById("themePurpleBtn").classList.toggle("active", theme === "purple");
+    }
+
+    function applyButtonIcon() {
+      const canvas = document.getElementById("flowerCanvas");
+      const img = document.getElementById("customBtnImg");
+      if (state.customIcon) {
+        canvas.style.display = "none";
+        img.src = state.customIcon;
+        img.style.display = "block";
+        img.classList.toggle("round-frame", state.roundFrame);
+      } else {
+        img.style.display = "none";
+        canvas.style.display = "block";
+        drawFlowerButton();
+      }
+    }
+
+    function uploadButtonIcon(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.customIcon = reader.result;
+        localStorage.setItem("kl1ni_vpn_custom_icon", state.customIcon);
+        applyButtonIcon();
+        showToast("Иконка кнопки обновлена");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetButtonIcon() {
+      state.customIcon = "";
+      localStorage.removeItem("kl1ni_vpn_custom_icon");
+      applyButtonIcon();
+      showToast("Возвращён стандартный 3D-цветок");
+    }
+
+    function toggleRoundFrame(val) {
+      state.roundFrame = val;
+      localStorage.setItem("kl1ni_vpn_round_frame", String(val));
+      applyButtonIcon();
+    }
+
+    function applyWallpaper() {
+      const layer = document.getElementById("wallpaperLayer");
+      if (state.wallpaper) {
+        layer.style.backgroundImage = `url("${state.wallpaper}")`;
+        document.documentElement.style.setProperty("--wallpaper-opacity", "1");
+        document.documentElement.style.setProperty("--wallpaper-dim", String(state.wallpaperDim / 100));
+        document.documentElement.style.setProperty("--wallpaper-blur", `${state.wallpaperBlur}px`);
+      } else {
+        layer.style.backgroundImage = "none";
+        document.documentElement.style.setProperty("--wallpaper-opacity", "0");
+        document.documentElement.style.setProperty("--wallpaper-dim", "0");
+      }
+    }
+
+    function uploadWallpaper(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.wallpaper = reader.result;
+        localStorage.setItem("kl1ni_vpn_wallpaper", state.wallpaper);
+        applyWallpaper();
+        showToast("Обои установлены");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetWallpaper() {
+      state.wallpaper = "";
+      localStorage.removeItem("kl1ni_vpn_wallpaper");
+      applyWallpaper();
+      showToast("Обои сброшены");
+    }
+
+    function updateWallpaperLabels() {
+      document.getElementById("dimVal").textContent = `${state.wallpaperDim}%`;
+      document.getElementById("blurVal").textContent = `${state.wallpaperBlur}px`;
+    }
+
+    function updateWallpaperStyle() {
+      state.wallpaperDim = Number(document.getElementById("dimRange").value);
+      state.wallpaperBlur = Number(document.getElementById("blurRange").value);
+      localStorage.setItem("kl1ni_vpn_wallpaper_dim", String(state.wallpaperDim));
+      localStorage.setItem("kl1ni_vpn_wallpaper_blur", String(state.wallpaperBlur));
+      updateWallpaperLabels();
+      applyWallpaper();
+    }
+
+    function saveSettings() {
+      state.splitRu = document.getElementById("splitRuCheck").checked;
+      state.splitSocial = document.getElementById("splitSocialCheck").checked;
+      state.bypassDomains = document.getElementById("bypassDomainsInput").value;
+      localStorage.setItem("kl1ni_vpn_split_ru", String(state.splitRu));
+      localStorage.setItem("kl1ni_vpn_split_social", String(state.splitSocial));
+      localStorage.setItem("kl1ni_vpn_bypass", state.bypassDomains);
+    }
+
+    function copyText(txt, toastMsg) {
+      navigator.clipboard.writeText(txt).then(() => showToast(toastMsg)).catch(() => showToast(toastMsg));
+    }
+
+    function copySingBoxConfig() {
+      const srv = getSelectedServer();
+      const bypass = state.bypassDomains.split(",").map(s => s.trim()).filter(Boolean);
+      const cfg = {
+        log: { level: "info" },
+        outbounds: [
+          { type: "vless", tag: "proxy", server: srv.host, server_port: srv.port },
+          { type: "direct", tag: "direct" }
+        ],
+        route: {
+          rules: [
+            ...(state.splitRu ? [{ geosite: ["category-ru"], outbound: "direct" }] : []),
+            ...(bypass.length ? [{ domain_suffix: bypass, outbound: "direct" }] : [])
+          ]
+        }
+      };
+      copyText(JSON.stringify(cfg, null, 2), "JSON-конфиг Sing-box скопирован");
+    }
+
+    // Init
+    setTheme(state.theme);
+    applyButtonIcon();
+    applyWallpaper();
+    renderServers();
+    updateLiveBanner(0, 0);
+  </script>
+</body>
+</html>
